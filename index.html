@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>For a Dear Friend ✿</title>
+  <style>
+    /* Reset and base terminal/romantic dark canvas styling */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #071426;
+      color: #f8fafc;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      overflow: hidden;
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    /* Fullscreen ASCII viewport canvas */
+    #ascii-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+
+    #ascii-canvas:active {
+      cursor: grabbing;
+    }
+
+    /* Subtle radial vignette for depth and warmth */
+    .terminal-vignette {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      background: radial-gradient(circle at 50% 44%, rgba(96, 165, 250, 0.05) 0%, transparent 52%, rgba(4, 5, 9, 0.78) 100%);
+    }
+
+    /* Locked, uneditable romantic greeting banner */
+    .message-overlay {
+      position: fixed;
+      bottom: 24px;
+      left: 16px;
+      right: 16px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .locked-greeting {
+      margin: 0;
+      padding: 12px 24px;
+      border-radius: 9999px;
+      background: rgba(16, 18, 28, 0.76);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(96, 165, 250, 0.28);
+      box-shadow:
+        0 10px 32px rgba(0, 0, 0, 0.55),
+        0 0 28px rgba(96, 165, 250, 0.22);
+      color: #bfdbfe;
+      font-size: clamp(14px, 3.8vw, 21px);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      text-align: center;
+      text-shadow: 0 0 14px rgba(96, 165, 250, 0.55);
+      animation: gentlePulse 3.6s ease-in-out infinite;
+    }
+
+    @keyframes gentlePulse {
+      0%, 100% {
+        box-shadow:
+          0 10px 32px rgba(0, 0, 0, 0.55),
+          0 0 22px rgba(96, 165, 250, 0.2);
+        border-color: rgba(96, 165, 250, 0.26);
+      }
+      50% {
+        box-shadow:
+          0 10px 32px rgba(0, 0, 0, 0.55),
+          0 0 34px rgba(96, 165, 250, 0.38);
+        border-color: rgba(96, 165, 250, 0.45);
+      }
+    }
+
+    @media (min-width: 640px) {
+      .top-bar {
+        top: 22px;
+        left: 24px;
+        right: 24px;
+      }
+      .message-overlay {
+        bottom: 32px;
+      }
+    }
+
+    /* ---------- Front page: envelope on white ---------- */
+    #intro {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: #f8fbff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 1.2s ease, visibility 1.2s;
+      touch-action: manipulation;
+    }
+    #intro.gone { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    .env-btn {
+      all: unset;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      display: block;
+      padding: 40px 20px;
+    }
+    #intro.gone .env-btn {
+      transform: translateY(34px) scale(0.93);
+      transition: transform 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .env-float { animation: envFloat 3.2s ease-in-out infinite; }
+    .env-btn:focus-visible { outline: 3px solid #60a5fa; outline-offset: 8px; border-radius: 12px; }
+
+    .env {
+      position: relative;
+      width: min(320px, 78vw);
+      aspect-ratio: 3 / 2;
+      perspective: 800px;
+      filter: drop-shadow(0 14px 22px rgba(37, 99, 235, 0.24));
+    }
+    /* Little squish-and-bounce when tapped */
+    #intro.open .env { animation: envPop 0.7s cubic-bezier(0.34, 1.4, 0.5, 1) both; }
+    @keyframes envFloat {
+      0%, 100% { transform: translateY(0) rotate(-1deg); }
+      50% { transform: translateY(-9px) rotate(1deg); }
+    }
+
+    .env-back { position: absolute; inset: 0; background: #5b91d1; border-radius: 8px; }
+    .env-letter {
+      position: absolute;
+      left: 8%; right: 8%; top: 8%; height: 80%;
+      background: #f4f8ff;
+      border-radius: 5px;
+      z-index: 2;
+      display: flex; align-items: center; justify-content: center;
+      color: #2563eb; font-size: 34px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+      transition: transform 1s cubic-bezier(0.3, 1.25, 0.5, 1) 0.85s;
+    }
+    #intro.open .env-letter { transform: translateY(-64%); }
+
+    .env-pocket { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+    .env-pocket i { position: absolute; inset: 0; border-radius: 8px; }
+    .env-pocket .l { background: #83b5e8; clip-path: polygon(0 0, 52% 54%, 0 100%); }
+    .env-pocket .r { background: #83b5e8; clip-path: polygon(100% 0, 48% 54%, 100% 100%); }
+    .env-pocket .b { background: #b9d7f5; clip-path: polygon(0 100%, 50% 44%, 100% 100%); }
+
+    .env-flap {
+      position: absolute;
+      left: 0; right: 0; top: 0; height: 56%;
+      background: #397ac2;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      z-index: 4;
+      backface-visibility: visible;
+    }
+    #intro.open .env-flap { animation: flapOpen 0.75s cubic-bezier(0.45, 0.05, 0.25, 1) 0.25s both; }
+
+    .env-seal {
+      position: absolute;
+      left: 50%; top: 44%;
+      width: 38px; height: 38px;
+      margin: -19px 0 0 -19px;
+      border-radius: 50%;
+      background: #174a8b;
+      color: #dbeafe;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      z-index: 5;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+      transition: opacity 0.3s ease;
+    }
+    #intro.open .env-seal { animation: sealPop 0.45s ease-out both; }
+
+    .env-text {
+      position: absolute;
+      left: 0; right: 0; bottom: 11%;
+      text-align: center;
+      z-index: 6;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic;
+      font-size: clamp(18px, 5.4vw, 24px);
+      letter-spacing: 0.03em;
+      color: #163e70;
+      transition: opacity 0.3s ease;
+    }
+    #intro.open .env-text { opacity: 0; }
+
+    @keyframes envPop {
+      0%   { transform: scale(1); }
+      30%  { transform: scale(0.93); }
+      70%  { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+    @keyframes flapOpen {
+      0%   { transform: rotateX(0deg); z-index: 4; background: #397ac2; }
+      49%  { z-index: 4; }
+      50%  { z-index: 1; }
+      100% { transform: rotateX(180deg); z-index: 1; background: #2868ad; }
+    }
+    @keyframes sealPop {
+      0%   { transform: scale(1); opacity: 1; }
+      100% { transform: scale(1.6); opacity: 0; }
+    }
+
+    /* Music mute button (appears after the envelope opens) */
+    #mute-btn {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 300;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(96, 165, 250, 0.4);
+      background: rgba(16, 18, 28, 0.7);
+      color: #bfdbfe;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      opacity: 0;
+      visibility: hidden;
+      -webkit-tap-highlight-color: transparent;
+      transition: opacity 0.8s ease 1.2s, visibility 0.8s 1.2s;
+    }
+    body.revealed #mute-btn.has-music { opacity: 1; visibility: visible; }
+    #mute-btn.off { opacity: 0.55 !important; text-decoration: line-through; }
+
+    /* Fireworks layer (sits above everything, never blocks touches) */
+    #fx {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 200;
+      pointer-events: none;
+    }
+
+    /* ---------- Reveal: flower pops up after the envelope opens ---------- */
+    #ascii-canvas, .terminal-vignette { opacity: 0; }
+    #ascii-canvas { transform: scale(0.6); transform-origin: 50% 55%; }
+    body.revealed #ascii-canvas {
+      opacity: 1;
+      transform: scale(1);
+      transition: opacity 0.6s ease, transform 1.2s cubic-bezier(0.22, 1.5, 0.4, 1);
+    }
+    body.revealed .terminal-vignette { opacity: 1; transition: opacity 1.2s ease; }
+    .message-overlay { opacity: 0; transform: translateY(14px); }
+    body.revealed .message-overlay {
+      opacity: 1;
+      transform: none;
+      transition: opacity 0.9s ease 1.0s, transform 0.9s ease 1.0s;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Front page -->
+  <div id="intro">
+    <button class="env-btn" id="env-btn" type="button" aria-label="A little reminder for you">
+      <div class="env-float"><div class="env">
+        <div class="env-back"></div>
+        <div class="env-letter">♥</div>
+        <div class="env-pocket"><i class="l"></i><i class="r"></i><i class="b"></i></div>
+        <div class="env-flap"></div>
+        <div class="env-seal">♥</div>
+        <div class="env-text">A little reminder for you</div>
+      </div></div>
+    </button>
+  </div>
+
+  <canvas id="fx"></canvas>
+
+  <!-- Background music: put your song next to this file and name it music.mp3 -->
+  <audio id="bgm" src="music.mp3" loop preload="auto"></audio>
+  <button id="mute-btn" type="button" aria-label="Toggle music">♪</button>
+
+  <!-- Full-screen ASCII 3D Canvas -->
+  <canvas id="ascii-canvas"></canvas>
+
+  <!-- Subtle radial vignette -->
+  <div class="terminal-vignette"></div>
+
+  <!-- Static, permanently locked romantic greeting -->
+  <div class="message-overlay">
+    <p class="locked-greeting">“No matter how tough life gets, remember you never have to face it alone. I’m always cheering for you, my friend.”</p>
+  </div>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById('ascii-canvas');
+      const ctx = canvas.getContext('2d', { alpha: false });
+
+      // Core math utilities
+      function clamp(val, lo, hi) {
+        return Math.max(lo, Math.min(hi, val));
+      }
+
+      function lerp(a, b, t) {
+        return a + (b - a) * t;
+      }
+
+      function rotateY(x, y, z, angle) {
+        const ca = Math.cos(angle);
+        const sa = Math.sin(angle);
+        return [x * ca + z * sa, y, -x * sa + z * ca];
+      }
+
+      function rotateX(x, y, z, angle) {
+        const ca = Math.cos(angle);
+        const sa = Math.sin(angle);
+        return [x, y * ca - z * sa, y * sa + z * ca];
+      }
+
+      function addPoint(pts, x, y, z, color, char, n, ramp) {
+        pts.push({
+          x, y, z, r: color[0], g: color[1], b: color[2], ch: char,
+          lit: !!n, nx: n ? n[0] : 0, ny: n ? n[1] : 0, nz: n ? n[2] : 0, ramp: !!ramp
+        });
+      }
+
+      function mixColor(c1, c2, t) {
+        return [
+          Math.round(clamp(lerp(c1[0], c2[0], t), 0, 255)),
+          Math.round(clamp(lerp(c1[1], c2[1], t), 0, 255)),
+          Math.round(clamp(lerp(c1[2], c2[2], t), 0, 255))
+        ];
+      }
+
+      function shadeColor(c, factor) {
+        return [
+          Math.round(clamp(c[0] * factor, 0, 255)),
+          Math.round(clamp(c[1] * factor, 0, 255)),
+          Math.round(clamp(c[2] * factor, 0, 255))
+        ];
+      }
+
+      /**
+       * Helper to rotate a local lily point by yaw, tiltX, and tiltZ
+       */
+      function transformLilyPoint(lx, ly, lz, tiltX, tiltZ, yaw = 0) {
+        let [x, y, z] = rotateY(lx, ly, lz, yaw);
+        [x, y, z] = rotateX(x, y, z, tiltX);
+        const cz = Math.cos(tiltZ);
+        const sz = Math.sin(tiltZ);
+        const fx = x * cz - y * sz;
+        const fy = x * sz + y * cz;
+        return [fx, fy, z];
+      }
+
+      // ---- Small vector helpers used for surface shading ----
+      function cross3(a, b) {
+        return [
+          a[1] * b[2] - a[2] * b[1],
+          a[2] * b[0] - a[0] * b[2],
+          a[0] * b[1] - a[1] * b[0]
+        ];
+      }
+
+      function norm3(v) {
+        const l = Math.hypot(v[0], v[1], v[2]);
+        return l < 1e-7 ? [0, 1, 0] : [v[0] / l, v[1] / l, v[2] / l];
+      }
+
+      function smoothstep(a, b, x) {
+        const t = clamp((x - a) / (b - a), 0, 1);
+        return t * t * (3 - 2 * t);
+      }
+
+      /**
+       * Numerical surface normal of a parametric surface fn(u, v) -> [x, y, z]
+       */
+      function surfaceNormal(fn, u, v, eu, ev) {
+        const a = fn(u, v);
+        const b = fn(u + eu, v);
+        const c = fn(u, v + ev);
+        return norm3(cross3(
+          [b[0] - a[0], b[1] - a[1], b[2] - a[2]],
+          [c[0] - a[0], c[1] - a[1], c[2] - a[2]]
+        ));
+      }
+
+      /**
+       * Builds a detailed 3D lily with:
+       * - Tapered, ribbed green calyx at the base
+       * - 9 petals in 3 staggered rings (inner / middle / outer) with cupped, pointed shapes
+       * - Rippled petal margins, flared tips (controlled by `open`) and soft creases between petals
+       * - Per-point surface normals so petals are lit (shaded + glossy highlights) when rotating
+       * - Feathered colour streaks, pale petal bases, fine veins and lighter margins
+       * - Internal pistil with 3-lobed stigma and 6 pollen-dusted stamens visible in the cup
+       */
+      function buildLily(pts, cx, cy, cz, radius, height, baseCol, midCol, tipCol, tiltX = 0.25, tiltZ = 0.0, yaw = 0.0, open = 0.25) {
+        const calyxGreen = [68, 178, 76];
+        const calyxDark = [40, 124, 52];
+        const pistilCol = [235, 225, 110];
+        const stigmaCol = [250, 196, 86];
+        const filamentCol = [215, 225, 150];
+        const antherCol = [75, 42, 48];
+        const pollenCol = [246, 208, 72];
+        const creamCol = [255, 238, 196];
+
+        const put = (l, col, ch, n, ramp) => {
+          const [rx, ry, rz] = transformLilyPoint(l[0], l[1], l[2], tiltX, tiltZ, yaw);
+          let nn = null;
+          if (n) nn = transformLilyPoint(n[0], n[1], n[2], tiltX, tiltZ, yaw);
+          addPoint(pts, cx + rx, cy + ry, cz + rz, col, ch, nn, ramp);
+        };
+
+        // 1. Tapered green calyx with soft longitudinal ribbing
+        const calyxSteps = 9;
+        for (let ci = 0; ci <= calyxSteps; ci++) {
+          const ct = ci / calyxSteps;
+          const ly = lerp(-height * 0.18, height * 0.06, ct);
+          const cr = radius * lerp(0.13, 0.44, Math.pow(ct, 0.75));
+          const ringCount = Math.max(14, Math.round(cr * 72));
+          for (let ri = 0; ri < ringCount; ri++) {
+            const ang = (2.0 * Math.PI * ri) / ringCount;
+            const rib = 0.5 + 0.5 * Math.sin(ang * 5.0);
+            const col = mixColor(calyxDark, calyxGreen, clamp(ct * 0.85 + rib * 0.2, 0, 1));
+            put(
+              [Math.cos(ang) * cr, ly, Math.sin(ang) * cr],
+              col,
+              ct < 0.5 ? 'v' : 'V',
+              [Math.cos(ang) * 0.9, 0.45, Math.sin(ang) * 0.9],
+              false
+            );
+          }
+        }
+
+        // 2. Internal pistil with 3-lobed stigma & 6 pollen-dusted stamens
+        const spread = 0.8 + open * 0.9;
+        for (let py = 0; py <= 8; py++) {
+          const pt = py / 8.0;
+          const ly = height * lerp(0.08, 0.50, pt);
+          const pr = radius * lerp(0.09, 0.05, pt);
+          for (let k = 0; k < 4; k++) {
+            const a = (Math.PI * 0.5) * k;
+            put([Math.cos(a) * pr, ly, Math.sin(a) * pr], pistilCol, pt > 0.9 ? 'O' : '|', [Math.cos(a), 0, Math.sin(a)], false);
+          }
+        }
+        for (let k = 0; k < 3; k++) {
+          const a = (2.0 * Math.PI * k) / 3 + 0.5;
+          for (let s = 1; s <= 3; s++) {
+            const sr = radius * 0.035 * s;
+            put([Math.cos(a) * sr, height * (0.50 + 0.018 * s), Math.sin(a) * sr], stigmaCol, 'y', null, false);
+          }
+        }
+
+        for (let s = 0; s < 6; s++) {
+          const sAng = (2.0 * Math.PI * s) / 6 + 0.25;
+          for (let sh = 1; sh <= 7; sh++) {
+            const st = sh / 7.0;
+            const sr = radius * lerp(0.11, 0.22 * spread, st);
+            const ly = height * lerp(0.10, 0.46, st);
+            const lx = Math.cos(sAng) * sr;
+            const lz = Math.sin(sAng) * sr;
+            const isAnther = st >= 0.78;
+            put([lx, ly, lz], isAnther ? antherCol : filamentCol, isAnther ? '@' : ':', null, false);
+            if (isAnther) {
+              put([lx + 0.012, ly + 0.012, lz], pollenCol, 'o', null, false);
+              put([lx - 0.012, ly + 0.018, lz + 0.008], pollenCol, '.', null, false);
+            }
+          }
+        }
+
+        // 3. Three staggered rings of 3 overlapping concave petals (9 petals total)
+        const rings = [
+          // Six long, pointed, gently recurved petals: the classic star-shaped lily
+          { count: 6, phase: Math.PI / 6.0, rScale: 1.02, hScale: 1.20, widthAng: 0.82, cupDepth: 0.045, shadeMul: 1.0, flare: 0.42 + open * 0.55 }
+        ];
+
+        rings.forEach((ring, ringIdx) => {
+          for (let p = 0; p < ring.count; p++) {
+            const centerAng = ring.phase + (2.0 * Math.PI * p) / ring.count;
+            const petalVar = 0.95 + 0.10 * Math.sin(p * 2.1 + ringIdx * 1.7);
+
+            // Local petal surface: t = 0 at petal base, 1 at pointed tip; w = -1..1 across the petal
+            const surf = (t, w) => {
+              const aw = Math.abs(w);
+              const belly = Math.sin(Math.pow(t, 0.68) * Math.PI);
+              const baseFlare = 0.12 * (1.0 - t);
+              const tipCurl = t > 0.70 ? Math.pow((t - 0.70) / 0.30, 1.55) * 0.38 : 0.0;
+              const radialProfile = radius * ring.rScale * (baseFlare + 0.92 * belly - tipCurl);
+
+              const widthEnvelope = Math.pow(Math.sin(Math.pow(t, 0.72) * Math.PI), 0.82) * (1.0 - 0.22 * Math.pow(t, 2.0));
+              const ang = centerAng + w * (ring.widthAng * 0.5) * Math.max(0.12, widthEnvelope);
+
+              const cupBulge = (1.0 - w * w) * radius * ring.cupDepth * Math.sin(t * Math.PI);
+              const flareOut = ring.flare * radius * Math.pow(t, 2.4) * 0.9;
+              const ruffle = Math.sin(w * 5.5 + centerAng * 3.0 + t * 4.0) * radius * 0.02 * smoothstep(0.35, 0.8, t) * aw;
+
+              const rLocal = Math.max(0.03, radialProfile + cupBulge + flareOut + ruffle);
+              const ly = t * height * ring.hScale - (w * w) * height * 0.14 * t;
+              return [Math.cos(ang) * rLocal, ly, Math.sin(ang) * rLocal];
+            };
+
+            const hSteps = 24;
+            for (let hi = 0; hi <= hSteps; hi++) {
+              const t = hi / hSteps;
+              const widthEnvelope = Math.pow(Math.sin(Math.pow(t, 0.72) * Math.PI), 0.82) * (1.0 - 0.22 * Math.pow(t, 2.0));
+              const wSteps = Math.max(1, Math.round(10 * widthEnvelope));
+
+              const baseGrad = t < 0.45
+                ? mixColor(baseCol, midCol, t / 0.45)
+                : mixColor(midCol, tipCol, (t - 0.45) / 0.55);
+
+              for (let wi = -wSteps; wi <= wSteps; wi++) {
+                const w = wi / wSteps;
+                const aw = Math.abs(w);
+                const pos = surf(t, w);
+
+                let n = surfaceNormal(surf, Math.min(t, 0.985), Math.min(w, 0.985), 0.015, 0.015);
+                if (n[0] * pos[0] + n[2] * pos[2] < 0) n = [-n[0], -n[1], -n[2]];
+
+                // Colour: base gradient, pale glowing base, feathered streaks, lighter margins
+                let col = shadeColor(baseGrad, ring.shadeMul * (0.9 + 0.14 * t) * petalVar);
+                if (t < 0.22) col = mixColor(col, creamCol, (1.0 - t / 0.22) * 0.42);
+
+                const feather = Math.pow(Math.abs(Math.sin(w * 7.5 + centerAng * 2.1 + t * 2.6)), 6.0) * smoothstep(0.25, 0.6, t);
+                col = mixColor(col, tipCol, feather * 0.30);
+                col = mixColor(col, tipCol, Math.pow(aw, 3.0) * 0.34 * smoothstep(0.15, 0.5, t));
+                if (t > 0.9) col = mixColor(col, tipCol, 0.3);
+
+                // Fine longitudinal veins and creases between petals
+                const veinD = aw;
+                const isVein = veinD < 0.06 && t > 0.14 && t < 0.86;
+                const isCrease = aw > 0.92;
+                if (isCrease) col = shadeColor(col, 0.82);
+
+                let ch = '#';
+                let ramp = true;
+                if (t > 0.9) {
+                  ch = '^';
+                  ramp = false;
+                } else if (isVein) {
+                  ch = '|';
+                  ramp = false;
+                  col = shadeColor(col, 0.9);
+                } else if (aw > 0.95 && t > 0.1) {
+                  ch = w > 0 ? ')' : '(';
+                  ramp = false;
+                }
+
+                put(pos, col, ch, n, ramp);
+              }
+            }
+          }
+        });
+      }
+
+      /**
+       * Builds a rounded green stem and a broad, rippled, lance-shaped lily leaf
+       * with a pale midrib, lateral veins and shaded surface.
+       */
+      function buildLilyStemAndLeaves(pts, topX, topY, topZ, botX, botY, botZ, leafDir = 1.0, hasLeaf = true) {
+        const stemBaseCol = [46, 155, 62];
+        const stemTopCol = [74, 205, 84];
+        const leafDark = [42, 148, 60];
+        const leafMid = [66, 198, 82];
+        const leafBright = [108, 228, 112];
+
+        // 1. Round stem (4-point cross-section so it can be shaded)
+        const steps = 34;
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const curveX = Math.sin(t * Math.PI) * 0.11 * leafDir;
+          const curveZ = Math.cos(t * Math.PI * 0.5) * 0.06;
+          const x = lerp(topX, botX, t) + curveX;
+          const y = lerp(topY, botY, t);
+          const z = lerp(topZ, botZ, t) + curveZ;
+          const sCol = mixColor(stemTopCol, stemBaseCol, t);
+
+          for (let k = 0; k < 4; k++) {
+            const a = k * Math.PI * 0.5 + 0.4;
+            addPoint(pts, x + Math.cos(a) * 0.024, y, z + Math.sin(a) * 0.024, sCol, '|', [Math.cos(a), 0, Math.sin(a)], false);
+          }
+        }
+
+        if (!hasLeaf) return;
+
+        // 2. Broad lily leaf clasping the stem above the wrapper rim
+        const leafStartT = 0.42;
+        const lx0 = lerp(topX, botX, leafStartT) + Math.sin(leafStartT * Math.PI) * 0.11 * leafDir;
+        const ly0 = lerp(topY, botY, leafStartT);
+        const lz0 = lerp(topZ, botZ, leafStartT) + Math.cos(leafStartT * Math.PI * 0.5) * 0.06;
+
+        const leafLen = 1.08;
+        const maxLeafWidth = 0.23;
+
+        const leafFn = (u, v) => {
+          const widthEnv = Math.sin(Math.pow(u, 0.65) * Math.PI);
+          const halfW = maxLeafWidth * widthEnv;
+          const spineX = lx0 + leafDir * (Math.pow(u, 1.15) * leafLen * 0.72);
+          const spineY = ly0 + Math.sin(u * Math.PI * 0.76) * leafLen * 0.82;
+          const spineZ = lz0 + Math.sin(u * Math.PI * 1.1) * 0.16 * (leafDir > 0 ? 1 : -1);
+
+          const troughLift = Math.abs(v) * halfW * 0.42;
+          const ripple = Math.sin(u * 20.0 + v * 2.0) * 0.012 * Math.abs(v);
+          return [
+            spineX - leafDir * (Math.abs(v) * halfW * 0.28),
+            spineY + troughLift - (v * v) * 0.04 + ripple,
+            spineZ + v * halfW
+          ];
+        };
+
+        const lenSteps = 28;
+        for (let li = 0; li <= lenSteps; li++) {
+          const u = li / lenSteps;
+          const halfW = maxLeafWidth * Math.sin(Math.pow(u, 0.65) * Math.PI);
+          const acrossSteps = Math.max(2, Math.round(halfW * 36));
+
+          for (let wi = -acrossSteps; wi <= acrossSteps; wi++) {
+            const v = wi / acrossSteps;
+            const av = Math.abs(v);
+            const pos = leafFn(u, v);
+            const n = surfaceNormal(leafFn, Math.min(u, 0.97), Math.min(v, 0.96), 0.03, 0.04);
+
+            let lCol = mixColor(leafDark, leafMid, u * 0.75 + (1 - av) * 0.25);
+            const isMidrib = av < 0.12;
+            const isMargin = av > 0.86;
+            const isLateral = av > 0.14 && Math.abs(Math.sin(u * 24.0 - av * 4.5)) > 0.93;
+
+            let ch = '~';
+            let ramp = true;
+            const slash = leafDir > 0 ? '/' : '\\';
+
+            if (u > 0.9) {
+              ch = '^';
+              ramp = false;
+            } else if (isMidrib) {
+              lCol = mixColor(lCol, leafBright, 0.45);
+              ch = slash;
+              ramp = false;
+            } else if (isMargin) {
+              lCol = mixColor(lCol, leafBright, 0.4);
+              ch = v > 0 ? ')' : '(';
+              ramp = false;
+            } else if (isLateral) {
+              lCol = shadeColor(lCol, 0.82);
+              ch = slash;
+              ramp = false;
+            }
+
+            addPoint(pts, pos[0], pos[1], pos[2], lCol, ch, n, ramp);
+          }
+        }
+      }
+
+      /**
+       * Builds the striped conical wrapper (y from -1.75 to -0.25) and pink ribbon bow
+       */
+      function buildWrapperAndBow(pts) {
+        const yBot = -1.75;
+        const yTop = -0.25;
+        const rBot = 0.14;
+        const rTop = 1.48;
+
+        const lightWrap = [228, 226, 236];
+        const darkWrap = [150, 154, 170];
+        const ribbonCol = [238, 72, 115];
+
+        const rows = 24;
+        for (let rI = 0; rI <= rows; rI++) {
+          const t = rI / rows;
+          const y = lerp(yBot, yTop, t);
+          const radius = lerp(rBot, rTop, Math.pow(t, 0.85));
+          const isStripe = Math.floor(rI / 2) % 2 === 0;
+          const col = isStripe ? lightWrap : darkWrap;
+          const ch = isStripe ? '=' : '-';
+
+          const circSteps = Math.max(18, Math.floor(radius * 46));
+          for (let cI = 0; cI < circSteps; cI++) {
+            const ang = (2.0 * Math.PI * cI) / circSteps;
+            const x = Math.cos(ang) * radius;
+            const z = Math.sin(ang) * radius;
+            addPoint(pts, x, y, z, col, ch);
+          }
+        }
+
+        const bowY = -1.22;
+        const bowR = lerp(rBot, rTop, Math.pow((bowY - yBot) / (yTop - yBot), 0.85)) + 0.04;
+        for (let cI = 0; cI < 36; cI++) {
+          const ang = (2.0 * Math.PI * cI) / 36;
+          addPoint(pts, Math.cos(ang) * bowR, bowY, Math.sin(ang) * bowR, ribbonCol, '~');
+        }
+
+        for (const side of [-1.0, 1.0]) {
+          for (let k = 1; k <= 9; k++) {
+            const u = k / 9.0;
+            const bx = side * Math.sin(u * Math.PI) * 0.34;
+            const by = bowY + Math.cos(u * Math.PI * 0.5) * 0.18 - 0.05;
+            const bz = bowR + Math.sin(u * Math.PI) * 0.12;
+            addPoint(pts, bx, by, bz, ribbonCol, 'o');
+          }
+          for (let d = 1; d <= 6; d++) {
+            const v = d / 6.0;
+            addPoint(pts, side * (0.12 + v * 0.18), bowY - v * 0.35, bowR + 0.04, ribbonCol, '/');
+          }
+        }
+      }
+
+      /**
+       * Assembles a lush bouquet of 9 detailed 3D lilys well above the wrapper rim (y from 0.26 to 1.18)
+       */
+      function buildBouquet() {
+        const pts = [];
+
+        // Romantic lily color palettes: [baseCol, midCol, tipCol]
+        const crimsonLily = [[38, 91, 160], [105, 164, 224], [229, 242, 255]];
+        const rosePinkLily = [[48, 112, 184], [135, 188, 238], [239, 247, 255]];
+        const blushPastelLily = [[105, 157, 211], [190, 219, 247], [250, 253, 255]];
+        const magentaPlumLily = [[35, 75, 135], [93, 145, 207], [222, 238, 255]];
+        const coralPeachLily = [[64, 126, 190], [153, 198, 237], [244, 250, 255]];
+
+        const stemBaseY = -1.65;
+
+        // 9 staggered lilys positioned prominently above the wrapper rim (yTop = -0.25)
+        // [x, y, z, radius, height, palette, tiltX, tiltZ, yaw, leafDir, hasLeaf]
+        const lilys = [
+          // Top / Center Crown
+          [0.02, 1.12, -0.05, 0.37, 0.78, crimsonLily, 0.14, -0.04, 0.2, 1.0, true, 0.15],
+          [-0.50, 0.94, -0.28, 0.35, 0.74, rosePinkLily, -0.18, 0.25, 0.9, -1.0, true, 0.55],
+          [0.54, 0.92, -0.26, 0.35, 0.74, blushPastelLily, -0.16, -0.27, 1.7, 1.0, true, 0.35],
+
+          // Mid-tier Front & Sides
+          [-0.82, 0.56, 0.20, 0.36, 0.72, magentaPlumLily, 0.26, 0.40, 0.5, -1.0, true, 0.70],
+          [0.00, 0.64, 0.38, 0.37, 0.74, rosePinkLily, 0.34, 0.02, 1.2, 1.0, false, 0.20],
+          [0.84, 0.54, 0.18, 0.36, 0.72, coralPeachLily, 0.24, -0.42, 2.1, 1.0, true, 0.60],
+
+          // Lower Rim Framing Lilys (cleanly above wrapper rim at y = -0.25)
+          [-0.46, 0.32, 0.50, 0.34, 0.68, blushPastelLily, 0.44, 0.22, 2.6, -1.0, true, 0.45],
+          [0.48, 0.30, 0.48, 0.34, 0.68, crimsonLily, 0.42, -0.24, 0.4, 1.0, true, 0.30],
+          [0.00, 0.52, -0.54, 0.35, 0.70, coralPeachLily, -0.38, 0.04, 1.5, -1.0, false, 0.50]
+        ];
+
+        lilys.forEach((t) => {
+          const [tx, ty, tz, rad, h, palette, tiltX, tiltZ, yaw, leafDir, hasLeaf, openAmt] = t;
+          const [baseCol, midCol, tipCol] = palette;
+
+          buildLily(pts, tx, ty, tz, rad, h, baseCol, midCol, tipCol, tiltX, tiltZ, yaw, openAmt);
+
+          buildLilyStemAndLeaves(
+            pts,
+            tx * 0.96,
+            ty - h * 0.12,
+            tz * 0.96,
+            tx * 0.08,
+            stemBaseY,
+            tz * 0.08,
+            leafDir,
+            hasLeaf
+          );
+        });
+
+        buildWrapperAndBow(pts);
+        return pts;
+      }
+
+      const bouquetPoints = buildBouquet();
+
+      // Light (view space: +x right, +y up, +z toward viewer) and shading ramp
+      const SHADE_RAMP = [':', '+', '*', 'o', '#', '#', '%', '@'];
+      const LIGHT_X = -0.42, LIGHT_Y = 0.58, LIGHT_Z = 0.70;
+      const HALF_LEN = Math.hypot(LIGHT_X, LIGHT_Y, LIGHT_Z + 1.0);
+      const HALF_X = LIGHT_X / HALF_LEN;
+      const HALF_Y = LIGHT_Y / HALF_LEN;
+      const HALF_Z = (LIGHT_Z + 1.0) / HALF_LEN;
+
+      // Grid & Camera state
+      let cols = 0;
+      let rows = 0;
+      let cellW = 10;
+      let cellH = 18;
+      let fontSize = 15;
+      let dpr = 1;
+
+      let zBuffer = new Float32Array(0);
+      let charBuffer = [];
+      let colorBuffer = [];
+
+      let angleY = 0.0;
+      let tiltX = 0.14;
+      let zoomScale = 1.0;
+      let lastTimestamp = 0;
+
+      // Drag & pinch interaction state
+      let isDragging = false;
+      let lastPointerX = 0;
+      let lastPointerY = 0;
+      const activePointers = new Map();
+      let initialPinchDist = null;
+      let initialPinchZoom = 1.0;
+
+      /**
+       * Recalculates terminal grid dimensions & canvas pixel ratio on resize
+       */
+      function resizeCanvas() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const viewW = window.innerWidth;
+        const viewH = window.innerHeight;
+
+        canvas.width = Math.floor(viewW * dpr);
+        canvas.height = Math.floor(viewH * dpr);
+        canvas.style.width = `${viewW}px`;
+        canvas.style.height = `${viewH}px`;
+
+        if (viewW < 480) {
+          fontSize = 10;
+        } else if (viewW < 768) {
+          fontSize = 12;
+        } else {
+          fontSize = 14;
+        }
+
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.font = `500 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`;
+        ctx.textBaseline = 'top';
+
+        const metrics = ctx.measureText('#');
+        cellW = Math.max(6, metrics.width);
+        cellH = Math.round(fontSize * 1.18);
+
+        cols = Math.max(30, Math.floor(viewW / cellW));
+        rows = Math.max(20, Math.floor(viewH / cellH));
+
+        const totalCells = cols * rows;
+        zBuffer = new Float32Array(totalCells);
+        charBuffer = new Array(totalCells);
+        colorBuffer = new Array(totalCells);
+      }
+
+      /**
+       * Projects the 3D point cloud into the 2D character & Z-buffer grid
+       */
+      function renderFrame() {
+        const viewW = window.innerWidth;
+        const viewH = window.innerHeight;
+
+        // Fill dark terminal background
+        ctx.fillStyle = '#071426';
+        ctx.fillRect(0, 0, viewW, viewH);
+
+        // Reset buffers
+        zBuffer.fill(-1e9);
+        charBuffer.fill(null);
+
+        const aspect = cellH / cellW;
+        const fov = 2.4;
+        const viewerZ = 4.55;
+
+        // Frame full bouquet height (y from -1.75 to +1.85) cleanly above the locked message
+        const scale = Math.min(cols / aspect, rows) * 0.41 * zoomScale;
+
+        const cosY = Math.cos(angleY);
+        const sinY = Math.sin(angleY);
+        const cosX = Math.cos(tiltX);
+        const sinX = Math.sin(tiltX);
+
+        for (let i = 0, len = bouquetPoints.length; i < len; i++) {
+          const p = bouquetPoints[i];
+
+          // Rotate around Y
+          const rx1 = p.x * cosY + p.z * sinY;
+          const ry1 = p.y;
+          const rz1 = -p.x * sinY + p.z * cosY;
+
+          // Rotate around X
+          const rx = rx1;
+          const ry = ry1 * cosX - rz1 * sinX;
+          const rz = ry1 * sinX + rz1 * cosX;
+
+          const depth = viewerZ - rz;
+          if (depth <= 0.4) continue;
+
+          const factor = fov / depth;
+          const sx = Math.floor(cols * 0.5 + rx * factor * scale * aspect);
+          const sy = Math.floor(rows * 0.47 - ry * factor * scale);
+
+          if (sx >= 0 && sx < cols && sy >= 0 && sy < rows) {
+            const idx = sy * cols + sx;
+            if (rz > zBuffer[idx]) {
+              // Per-surface lighting (diffuse + glossy highlight), done in view space
+              let light = 1.0;
+              let spec = 0.0;
+              let ch = p.ch;
+              if (p.lit) {
+                const nx1 = p.nx * cosY + p.nz * sinY;
+                const nz1 = -p.nx * sinY + p.nz * cosY;
+                const nyv = p.ny * cosX - nz1 * sinX;
+                const nzv = p.ny * sinX + nz1 * cosX;
+                const d = nx1 * LIGHT_X + nyv * LIGHT_Y + nzv * LIGHT_Z;
+                const diffuse = d >= 0 ? d : -d * 0.5;
+                light = 0.74 + 0.52 * diffuse;
+                const h = Math.abs(nx1 * HALF_X + nyv * HALF_Y + nzv * HALF_Z);
+                spec = Math.pow(h, 40) * 0.40;
+                if (p.ramp) {
+                  const ri = Math.floor(clamp((light - 0.74) / 0.52, 0, 0.999) * SHADE_RAMP.length);
+                  ch = SHADE_RAMP[ri];
+                }
+              }
+
+              zBuffer[idx] = rz;
+              charBuffer[idx] = ch;
+
+              const fog = clamp((rz + 2.2) / 4.4, 0.56, 1.06);
+              const k = fog * light;
+              const sp = spec * 170;
+              const r = Math.round(clamp(p.r * k + sp, 0, 255));
+              const g = Math.round(clamp(p.g * k + sp, 0, 255));
+              const b = Math.round(clamp(p.b * k + sp, 0, 255));
+              colorBuffer[idx] = `rgb(${r},${g},${b})`;
+            }
+          }
+        }
+
+        // Draw visible ASCII characters onto the canvas
+        ctx.font = `500 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`;
+        const offsetX = (viewW - cols * cellW) * 0.5;
+        const offsetY = (viewH - rows * cellH) * 0.5;
+        let lastFill = '';
+
+        for (let r = 0; r < rows; r++) {
+          const py = offsetY + r * cellH;
+          const rowStart = r * cols;
+          for (let c = 0; c < cols; c++) {
+            const idx = rowStart + c;
+            const ch = charBuffer[idx];
+            if (ch !== null) {
+              const colStr = colorBuffer[idx];
+              if (colStr !== lastFill) {
+                ctx.fillStyle = colStr;
+                lastFill = colStr;
+              }
+              ctx.fillText(ch, offsetX + c * cellW, py);
+            }
+          }
+        }
+      }
+
+      /**
+       * Main 60fps animation loop
+       */
+      function animate(timestamp) {
+        if (!lastTimestamp) lastTimestamp = timestamp;
+        const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.1);
+        lastTimestamp = timestamp;
+
+        if (!isDragging && activePointers.size === 0) {
+          angleY += 0.65 * dt;
+        }
+
+        renderFrame();
+        requestAnimationFrame(animate);
+      }
+
+      // Pointer & Touch interaction handlers (Drag to rotate/tilt, Pinch to zoom)
+      canvas.addEventListener('pointerdown', (e) => {
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        canvas.setPointerCapture(e.pointerId);
+
+        if (activePointers.size === 1) {
+          isDragging = true;
+          lastPointerX = e.clientX;
+          lastPointerY = e.clientY;
+        } else if (activePointers.size === 2) {
+          isDragging = false;
+          const pts = Array.from(activePointers.values());
+          initialPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          initialPinchZoom = zoomScale;
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!activePointers.has(e.pointerId)) return;
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (activePointers.size === 2 && initialPinchDist) {
+          const pts = Array.from(activePointers.values());
+          const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          zoomScale = clamp(initialPinchZoom * (dist / initialPinchDist), 0.55, 3.2);
+        } else if (isDragging && activePointers.size === 1) {
+          const dx = e.clientX - lastPointerX;
+          const dy = e.clientY - lastPointerY;
+          lastPointerX = e.clientX;
+          lastPointerY = e.clientY;
+
+          angleY += dx * 0.0085;
+          tiltX = clamp(tiltX + dy * 0.0065, -0.75, 0.85);
+        }
+      });
+
+      function endPointer(e) {
+        activePointers.delete(e.pointerId);
+        if (activePointers.size < 2) {
+          initialPinchDist = null;
+        }
+        if (activePointers.size === 0) {
+          isDragging = false;
+        }
+      }
+
+      canvas.addEventListener('pointerup', endPointer);
+      canvas.addEventListener('pointercancel', endPointer);
+
+      // Mouse wheel zoom
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const zoomFactor = e.deltaY > 0 ? 0.92 : 1.08;
+        zoomScale = clamp(zoomScale * zoomFactor, 0.55, 3.2);
+      }, { passive: false });
+
+      window.addEventListener('resize', resizeCanvas);
+
+      // ---------- Cute fireworks (hearts, sparkles, dots) ----------
+      const fx = document.getElementById('fx');
+      const fctx = fx.getContext('2d');
+      const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const FX_COLORS = ['#60a5fa', '#93c5fd', '#3b82f6', '#bfdbfe', '#1d4ed8', '#67e8f9', '#e0f2fe'];
+      let fxParts = [];
+      let fxRockets = [];
+      let fxRunning = false;
+      let fxLast = 0;
+
+      function fxResize() {
+        const d = Math.min(window.devicePixelRatio || 1, 2);
+        fx.width = Math.floor(window.innerWidth * d);
+        fx.height = Math.floor(window.innerHeight * d);
+        fctx.setTransform(d, 0, 0, d, 0, 0);
+      }
+
+      function fxKick() {
+        if (fxRunning) return;
+        fxRunning = true;
+        fxLast = performance.now();
+        requestAnimationFrame(fxFrame);
+      }
+
+      function fxBurst(x, y, count) {
+        const c1 = FX_COLORS[Math.floor(Math.random() * FX_COLORS.length)];
+        const c2 = FX_COLORS[Math.floor(Math.random() * FX_COLORS.length)];
+        for (let i = 0; i < count; i++) {
+          const ang = (2 * Math.PI * i) / count + (Math.random() - 0.5) * 0.2;
+          const speed = 90 + Math.random() * 170;
+          const r = Math.random();
+          fxParts.push({
+            x, y,
+            vx: Math.cos(ang) * speed,
+            vy: Math.sin(ang) * speed,
+            life: 0,
+            ttl: 1.1 + Math.random() * 0.8,
+            type: r < 0.38 ? 'heart' : (r < 0.65 ? 'star' : 'dot'),
+            size: r < 0.65 ? 7 + Math.random() * 6 : 2 + Math.random() * 2.2,
+            color: i % 2 ? c1 : c2,
+            rot: Math.random() * Math.PI,
+            vr: (Math.random() - 0.5) * 4
+          });
+        }
+      }
+
+      function fxRocket(x, targetY) {
+        const h = window.innerHeight;
+        fxRockets.push({
+          x, y: h + 10, ty: targetY,
+          vx: (Math.random() - 0.5) * 30,
+          vy: -(h + 10 - targetY) / 0.7
+        });
+        fxKick();
+      }
+
+      function drawHeart(c, s) {
+        c.beginPath();
+        c.moveTo(0, s * 0.35);
+        c.bezierCurveTo(-s * 0.9, -s * 0.3, -s * 0.5, -s * 0.9, 0, -s * 0.4);
+        c.bezierCurveTo(s * 0.5, -s * 0.9, s * 0.9, -s * 0.3, 0, s * 0.35);
+        c.fill();
+      }
+
+      function drawSparkle(c, s) {
+        c.beginPath();
+        for (let k = 0; k < 8; k++) {
+          const r = k % 2 === 0 ? s * 0.75 : s * 0.2;
+          const a = (k * Math.PI) / 4;
+          if (k === 0) c.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+          else c.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        c.closePath();
+        c.fill();
+      }
+
+      function fxFrame(ts) {
+        const dt = Math.min((ts - fxLast) / 1000, 0.05);
+        fxLast = ts;
+        fctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+        // Rockets rise, leave a little glitter trail, then burst
+        for (let i = fxRockets.length - 1; i >= 0; i--) {
+          const r = fxRockets[i];
+          r.x += r.vx * dt;
+          r.y += r.vy * dt;
+          fxParts.push({
+            x: r.x, y: r.y, vx: (Math.random() - 0.5) * 20, vy: 30,
+            life: 0, ttl: 0.22, type: 'dot', size: 1.6, color: '#93c5fd', rot: 0, vr: 0
+          });
+          if (r.y <= r.ty) {
+            fxBurst(r.x, r.y, 34);
+            fxRockets.splice(i, 1);
+          }
+        }
+
+        for (let i = fxParts.length - 1; i >= 0; i--) {
+          const p = fxParts[i];
+          p.life += dt;
+          if (p.life >= p.ttl) {
+            fxParts.splice(i, 1);
+            continue;
+          }
+          const drag = 1 - 1.8 * dt;
+          p.vx *= drag;
+          p.vy = p.vy * drag + 170 * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.rot += p.vr * dt;
+
+          const k = p.life / p.ttl;
+          fctx.save();
+          fctx.globalAlpha = 1 - k * k;
+          fctx.fillStyle = p.color;
+          fctx.translate(p.x, p.y);
+          fctx.rotate(p.type === 'heart' ? Math.sin(p.rot) * 0.4 : p.rot);
+          const sc = p.type === 'dot' ? 1 : 1 - k * 0.35;
+          if (p.type === 'heart') drawHeart(fctx, p.size * sc);
+          else if (p.type === 'star') drawSparkle(fctx, p.size * sc);
+          else {
+            fctx.beginPath();
+            fctx.arc(0, 0, p.size, 0, Math.PI * 2);
+            fctx.fill();
+          }
+          fctx.restore();
+        }
+
+        if (fxParts.length || fxRockets.length) {
+          requestAnimationFrame(fxFrame);
+        } else {
+          fxRunning = false;
+          fctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        }
+      }
+
+      // Timed show: a burst as the letter slides out, then rockets as the bouquet appears
+      function fxShow() {
+        if (reduceMotion) return;
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const env = document.querySelector('.env').getBoundingClientRect();
+        const at = (ms, fn) => setTimeout(() => { fn(); fxKick(); }, ms);
+
+        at(950, () => fxBurst(env.left + env.width / 2, env.top + env.height * 0.2, 30));
+        at(1500, () => fxRocket(w * 0.22, h * 0.28));
+        at(1750, () => fxRocket(w * 0.78, h * 0.24));
+        at(2100, () => fxRocket(w * 0.5, h * 0.18));
+        at(2500, () => fxRocket(w * 0.3, h * 0.4));
+        at(2750, () => fxRocket(w * 0.7, h * 0.38));
+      }
+
+      window.addEventListener('resize', fxResize);
+      fxResize();
+
+      // No PIN is required in this friendship edition.
+      let unlocked = true;
+
+      // ---------- Music ----------
+      const bgm = document.getElementById('bgm');
+      const muteBtn = document.getElementById('mute-btn');
+      const MUSIC_VOLUME = 0.7;
+      let fadeTimer = null;
+
+      function startMusic() {
+        bgm.volume = 0;
+        const playing = bgm.play();
+        if (playing && playing.catch) playing.catch(() => {});
+        let vol = 0;
+        clearInterval(fadeTimer);
+        fadeTimer = setInterval(() => {
+          vol = Math.min(vol + 0.02, MUSIC_VOLUME);
+          bgm.volume = vol;
+          if (vol >= MUSIC_VOLUME) clearInterval(fadeTimer);
+        }, 100);
+      }
+
+      // Show the mute button only if a music file actually loads
+      bgm.addEventListener('loadedmetadata', () => muteBtn.classList.add('has-music'));
+      if (bgm.readyState >= 1) muteBtn.classList.add('has-music');
+      bgm.addEventListener('error', () => muteBtn.classList.remove('has-music'));
+
+      muteBtn.addEventListener('click', () => {
+        bgm.muted = !bgm.muted;
+        muteBtn.classList.toggle('off', bgm.muted);
+      });
+
+      // Pause when the tab/app is hidden, resume when back
+      document.addEventListener('visibilitychange', () => {
+        if (!opened) return;
+        if (document.hidden) bgm.pause();
+        else if (!bgm.muted) bgm.play().catch(() => {});
+      });
+
+      // Front page: open the envelope, then pop the bouquet up
+      const intro = document.getElementById('intro');
+      const envBtn = document.getElementById('env-btn');
+      let opened = false;
+      envBtn.addEventListener('click', () => {
+        if (opened) return;
+        opened = true;
+        intro.classList.add('open');
+        fxShow();
+        startMusic();
+        setTimeout(() => {
+          intro.classList.add('gone');
+          document.body.classList.add('revealed');
+        }, 2300);
+      });
+
+      // Initialize and start animation loop
+      resizeCanvas();
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>
